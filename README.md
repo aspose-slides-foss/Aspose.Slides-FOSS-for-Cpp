@@ -23,6 +23,7 @@ Aspose.Slides FOSS for C++ is a free, open-source, MIT-licensed C++ library for 
 ## At a Glance
 
 ```mermaid
+%%{init: {"flowchart": {"useMaxWidth": true}}}%%
 flowchart TD
   subgraph StartingPoints["Starting Points"]
     direction TB
@@ -115,7 +116,7 @@ Dependencies are fetched automatically via CMake `FetchContent`:
 - [miniz](https://github.com/richgel999/miniz) 3.0.2 — ZIP archive I/O
 - [GoogleTest](https://github.com/google/googletest) v1.15.2 — Testing (build only)
 
-Requires a C++20 compiler and CMake 3.20+ (`CMAKE_CXX_STANDARD 20` is set in `CMakeLists.txt`).
+Requires a C++20 compiler and CMake 3.20+ (`target_compile_features(AsposeSlidesFoss PUBLIC cxx_std_20)` in `CMakeLists.txt` — used instead of `CMAKE_CXX_STANDARD` so the requirement travels with the exported target).
 
 ### Consume via CMake FetchContent
 
@@ -129,7 +130,7 @@ FetchContent_Declare(
   GIT_TAG main
 )
 FetchContent_MakeAvailable(aspose_slides_foss)
-target_link_libraries(your_target PRIVATE aspose_slides_foss)
+target_link_libraries(your_target PRIVATE AsposeSlidesFoss::AsposeSlidesFoss)
 ```
 
 `CMakeLists.txt` exposes its `include/` directory as a `PUBLIC` include path on the
@@ -222,7 +223,7 @@ preferred to a private clone:
 ### Native and System Requirements
 
 - A C++20 compiler and CMake 3.20+ (`cmake_minimum_required(VERSION 3.20)` and
-  `CMAKE_CXX_STANDARD 20` in `CMakeLists.txt`).
+  `target_compile_features(AsposeSlidesFoss PUBLIC cxx_std_20)` in `CMakeLists.txt`).
 - The Windows NuGet package needs Visual Studio 2022 or newer (`v143`+) and the C++ language
   standard `stdcpp20` or later; the package's own MSBuild targets check both.
 - The library is built as a static archive (`add_library(AsposeSlidesFoss STATIC ...)`): nothing in
@@ -240,6 +241,8 @@ Create a presentation, add a rectangle with text, and save it to `.pptx`:
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
 #include <Aspose/Slides/Foss/shape_type.h>
 #include <Aspose/Slides/Foss/auto_shape.h>
 #include <Aspose/Slides/Foss/export/save_format.h>
@@ -260,15 +263,23 @@ int main() {
 }
 ```
 
-`presentation.h` is not enough on its own — it forward-declares the types its collections return,
-so reaching through `slides()[0].shapes()` needs `slide.h` and `shape_collection.h` as well, and
-using what a factory hands back needs that type's header too. Every example on this page lists
-exactly what it needs; a missing one shows up as *use of undefined type* rather than as a missing
-function.
+Every example on this page lists exactly what it needs: `presentation.h` alone is not enough to
+reach through `slides()[0].shapes()`, since `Presentation::slides()` and `Slide::shapes()` need
+`slide.h` and `shape_collection.h`'s own full type definitions, not just the forward declarations
+`presentation.h` carries.
 
 Opening and modifying an existing file works the same way, using the path constructor:
 
 ```cpp
+#include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
+#include <Aspose/Slides/Foss/shape_type.h>
+#include <Aspose/Slides/Foss/auto_shape.h>
+#include <Aspose/Slides/Foss/export/save_format.h>
+
+using namespace Aspose::Slides::Foss;
+
 Presentation existing("input.pptx");
 existing.slides()[0].shapes().add_auto_shape(ShapeType::ELLIPSE, 100, 100, 200, 200);
 existing.save("modified.pptx", SaveFormat::PPTX);
@@ -283,6 +294,8 @@ fill is independent: set the fill type to solid and assign a color.
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
 #include <Aspose/Slides/Foss/shape_type.h>
 #include <Aspose/Slides/Foss/auto_shape.h>
 #include <Aspose/Slides/Foss/fill_type.h>
@@ -314,6 +327,8 @@ pres.save("text.pptx", SaveFormat::PPTX);
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
 #include <Aspose/Slides/Foss/table.h>
 #include <Aspose/Slides/Foss/fill_type.h>
 #include <Aspose/Slides/Foss/drawing/color.h>
@@ -340,6 +355,8 @@ reference (not by address) and pick the connection-site index on each end:
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
 #include <Aspose/Slides/Foss/shape_type.h>
 #include <Aspose/Slides/Foss/auto_shape.h>
 #include <Aspose/Slides/Foss/connector.h>
@@ -366,6 +383,8 @@ returns a pointer to the now-live `OuterShadow` settings object:
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
+#include <Aspose/Slides/Foss/shape_collection.h>
 #include <Aspose/Slides/Foss/shape_type.h>
 #include <Aspose/Slides/Foss/auto_shape.h>
 #include <Aspose/Slides/Foss/drawing/color.h>
@@ -392,6 +411,7 @@ Add a notes slide through `NotesSlideManager`, then set its text via `notes_text
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
+#include <Aspose/Slides/Foss/slide.h>
 #include <Aspose/Slides/Foss/notes_slide_manager.h>
 #include <Aspose/Slides/Foss/notes_slide.h>
 #include <Aspose/Slides/Foss/text_frame.h>
@@ -409,8 +429,7 @@ pres.save("notes.pptx", SaveFormat::PPTX);
 
 Add a comment through `CommentAuthorCollection`/`CommentCollection`, then a reply linked to it via
 `set_parent_comment()` — the reply is written into the same classic comment list, carrying a
-`p15:parentCm` in its extension list, not a separate `ppt/threadedComments/` part. A comment's
-position is in centimetres from the top-left corner of the slide:
+`p15:parentCm` in its extension list, not a separate `ppt/threadedComments/` part:
 
 ```cpp
 #include <Aspose/Slides/Foss/presentation.h>
@@ -459,7 +478,6 @@ pres.save("deck.pptx", SaveFormat::PPTX);
 </details>
 
 ## API Reference
-
 The primary entry point is `Presentation`, which owns a `SlideCollection` of `Slide` objects; each
 `Slide` exposes its shapes through `ShapeCollection` and its per-slide notes through
 `NotesSlideManager`.
@@ -467,25 +485,21 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 <details>
 <summary>View the Core API Surface</summary>
 
-### Foss
+### Core API
 
 | Class | Description |
 |---|---|
 | `AdjustValue` | Represents a geometry shape's adjustment value. |
 | `AdjustValueCollection` | Represents a collection of shape's adjustments. |
-| `AppPropertiesPart` | Parse/serialize docProps/app.xml. |
-| `AuthorData` | Raw data for a comment author parsed from XML. |
 | `AutoShape` | Represents an AutoShape. |
 | `BaseHandoutNotesSlideHeaderFooterManager` | Base class for handout and notes slide header/footer managers. |
 | `BasePortionFormat` | Common text portion formatting properties. |
 | `BaseShapeLock` | Base class for shape locks that determine which operations are disabled on a shape. |
-| `Blur` | Represents a blur effect applied to the entire shape, including its fill. |
 | `BulletFormat` | Represents paragraph bullet formatting properties. |
 | `Camera` | Represents camera properties for 3D scene rendering. |
 | `Cell` | Represents a cell in a table. |
 | `CellCollection` | Represents a collection of table cells. |
 | `CellFormat` | Represents formatting for a table cell. |
-| `Color` | Represents an ARGB color, equivalent to System.Drawing.Color. |
 | `ColorFormat` | Represents a color used in a presentation. |
 | `Column` | Represents a column in a table. |
 | `ColumnCollection` | Represents collection of columns in a table. |
@@ -493,23 +507,13 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `Comment` | Represents a comment on a slide. |
 | `CommentAuthor` | Represents the author of a comment. |
 | `CommentAuthorCollection` | Manages a collection of comment authors in a presentation. |
-| `CommentAuthorsPart` | Manages the comment authors XML part (`ppt/commentAuthors.xml`). |
 | `CommentCollection` | Manages a collection of comments belonging to a single author. |
-| `CommentData` | Raw data for a single comment parsed from XML. |
-| `CommentsPart` | Manages a slide comments XML part (`ppt/comments/slideN.xml`). |
 | `Connector` | Represents a connector shape that links two shapes. |
-| `ContentTypesManager` | Manages the [Content_Types].xml part, which maps part names to MIME types. |
-| `CorePropertiesPart` | Parse/serialize docProps/core.xml (Dublin Core metadata). |
-| `CustomPropertiesPart` | Parse and serialize docProps/custom.xml. |
 | `DocumentProperties` | Represents properties of a presentation. |
 | `EffectFormat` | Represents effect properties of a shape (shadow, glow, blur, etc.). |
-| `ExporterBase` | Abstract base class for presentation format exporters. |
-| `ExporterRegistry` | Central registry for format exporters. |
 | `FillFormat` | Represents the fill formatting properties of a shape. |
-| `FillOverlay` | Represents a Fill Overlay effect. |
 | `FontData` | Represents font information used in a presentation. |
 | `GlobalLayoutSlideCollection` | Represents a collection of all layout slides in a presentation. |
-| `Glow` | Represents a glow effect, in which a color blurred outline is added outside the edges of the object. |
 | `GradientFormat` | Represents gradient fill formatting. |
 | `GradientStop` | Represents a gradient stop within a gradient fill. |
 | `GradientStopCollection` | Represents a collection of gradient stops. |
@@ -518,28 +522,20 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `HeadingPair` | Represents a 'Heading pair' property of the document. |
 | `Image` | Represents a raster or vector image backed by in-memory data. |
 | `ImageCollection` | Manages the collection of images in a presentation. |
-| `ImageTransformOperation` | Base class for image transform operations that participate in property value inheritance via PVIObject. |
 | `Images` | Factory methods to create IImage instances. |
-| `InMemoryOpcPackage` | In-memory OPC package with ZIP file I/O support. |
-| `InnerShadow` | Represents an inner shadow effect applied to a shape. |
 | `LayoutSlide` | Represents a layout slide. |
 | `LayoutSlideCollection` | Manages a collection of layout slides belonging to a master slide. |
-| `LayoutSlidePart` | Manages a layout slide XML part (ppt/slideLayouts/slideLayoutN.xml). |
 | `LightRig` | Represents light rig properties for 3D scene rendering. |
 | `LineFillFormat` | Represents the fill properties of a line. |
 | `LineFormat` | Represents the line (outline) formatting properties. |
 | `MasterLayoutSlideCollection` | Represents a collection of all layout slides of a defined master slide. |
 | `MasterSlide` | Represents a master slide in a presentation. |
 | `MasterSlideCollection` | Manages the collection of master slides in a presentation. |
-| `MasterSlidePart` | Manages a master slide XML part (ppt/slideMasters/slideMasterN.xml). |
 | `NotesSize` | Specifies the size of the notes slide. |
 | `NotesSlide` | Represents a notes slide associated with a presentation slide. |
 | `NotesSlideHeaderFooterManager` | Manages the behavior of notes slide placeholders including header, footer, date-time, and slide number. |
 | `NotesSlideManager` | Manages the notes slide associated with a presentation slide. |
-| `NotesSlidePart` | Manages a notes slide XML part (ppt/notesSlides/notesSlideN.xml). |
-| `NotesSlidePart-Aspose_Slides_Foss` | Internal representation of a notes slide's placeholder storage. |
-| `OpcPackage` | Abstract interface for an OPC package that stores named parts as byte arrays. |
-| `OuterShadow` | Represents an outer shadow effect applied to a shape. |
+| `NotesSlidePart` | Internal representation of a notes slide's placeholder storage. |
 | `PPImage` | Represents an image stored in a presentation. |
 | `Paragraph` | Represents a text paragraph within a text frame. |
 | `ParagraphCollection` | Manages a collection of paragraphs within a text frame. |
@@ -552,12 +548,7 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `Portion` | Represents a text portion (run) within a paragraph. |
 | `PortionCollection` | Manages a collection of text portions within a paragraph. |
 | `PortionFormat` | Represents text portion formatting properties with write access. |
-| `PptxExporter` | Exporter for PPTX and related Office Open XML formats. |
-| `PptxExporterFactory` | Factory for creating PPTX exporters with specific target formats. |
 | `Presentation` | Represents a Microsoft PowerPoint presentation. |
-| `PresetShadow` | Represents a preset shadow effect applied to a shape. |
-| `Reflection` | Represents a reflection effect applied to a shape. |
-| `RelationshipsManager` | Manages the .rels file associated with a given OPC part. |
 | `Row` | Represents a row in a table. |
 | `RowCollection` | Represents collection of rows in a table. |
 | `RowFormat` | Represents formatting properties for a table row. |
@@ -568,38 +559,22 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `SimpleColorFormat` | A simple concrete implementation of ColorFormat backed by an sRGB color. |
 | `Slide` | Represents a slide in a presentation. |
 | `SlideCollection` | Manages the collection of slides in a presentation. |
-| `SlidePart` | Manages a slide XML part (ppt/slides/slideN.xml). |
-| `SoftEdge` | Represents a soft edge effect applied to a shape. |
 | `Table` | Represents a table shape on a slide. |
 | `TableFormat` | Represents table formatting properties. |
 | `TextFrame` | Represents a TextFrame containing paragraphs of text. |
 | `TextFrameFormat` | Represents text frame formatting properties. |
 | `ThreeDFormat` | Represents 3D formatting properties of a shape. |
-| `XmlElement` | Lightweight in-memory XML element for OOXML manipulation. |
 
 #### Structs
 
-| Struct | Description |
+| Class | Description |
 |---|---|
-| `Attributes` | Common PPTX attribute names. |
-| `Elements` | Common PPTX element names with full namespace qualification. |
-| `HeadingPairData` | Internal representation of a heading pair (name + count). |
 | `MasterReference` | Represents a master reference entry from presentation.xml (sldMasterIdLst). |
-| `Ns` | Namespace helper providing Clark-notation formatted strings ("{uri}"). |
-| `ParagraphFormatSource` | Tagged wrapper for paragraph format source. |
-| `PointF` | Represents a 2D point with float coordinates, equivalent to System.Drawing.PointF. |
-| `PortionFormatSource` | Tagged wrapper so the dispatcher knows which applier to invoke. |
-| `RectangleF` | Represents a rectangle with float coordinates, equivalent to System.Drawing.RectangleF. |
-| `Relationship` | A single OPC relationship entry. |
-| `Size` | Represents a 2D size with integer dimensions, equivalent to System.Drawing.Size. |
-| `SizeF` | Represents a 2D size with float dimensions, equivalent to System.Drawing.SizeF. |
 | `SlideReference` | Represents a slide reference entry from presentation.xml (sldIdLst). |
-| `TextFrameFormatSource` | Tagged wrapper for text-frame format source. |
-| `XmlWriter` | Struct with 1 method and 1 property. |
 
 #### Enumerations
 
-| Enumeration | Description |
+| Class | Description |
 |---|---|
 | `BevelPresetType` | Constants which define 3D bevel of shape. |
 | `BulletType` | Represents the type of the extended bullets. |
@@ -628,7 +603,6 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `PresetColor` | Represents predefined color presets. |
 | `PresetShadowType` | Represents a preset for a shadow effect. |
 | `RectangleAlignment` | Defines 2-dimension alignment. |
-| `SaveFormat` | Constants which define the format of a saved presentation. |
 | `SchemeColor` | Represents colors in a color scheme. |
 | `ShapeType` | Represents preset geometry of shapes. |
 | `SlideLayoutType` | Represents the slide layout type. |
@@ -644,93 +618,42 @@ The primary entry point is `Presentation`, which owns a `SlideCollection` of `Sl
 | `TextVerticalType` | Determines vertical writing mode for a text. |
 | `TileFlip` | Defines tile flipping mode. |
 
----
+### Drawing
 
-#### Detailed Member Reference
+| Class | Description |
+|---|---|
+| `Color` | Represents an ARGB color, equivalent to System.Drawing.Color. |
 
-### Presentation and Slides
+#### Structs
 
-- `Presentation`
-  - `Presentation()` — new presentation with one blank slide / `Presentation(path)` — load a `.pptx`
-  - `slides() -> SlideCollection&`
-  - `comment_authors() -> CommentAuthorCollection&`
-  - `images() -> ImageCollection&`
-  - `document_properties() -> DocumentProperties&`
-  - `masters() -> MasterSlideCollection&` / `layout_slides() -> GlobalLayoutSlideCollection&`
-  - `save(path, format)`
-- `SlideCollection`
-  - `operator[](index) -> Slide&`
-  - `add_empty_slide(layout)`
-  - `add_clone(source_slide)` / `insert_clone(index, source_slide)`
-  - `remove(slide)` / `remove_at(index)`
-  - iteration via `begin()` / `end()`
-- `Slide`
-  - `shapes() -> ShapeCollection&`
-  - `notes_slide_manager() -> NotesSlideManager&`
+| Class | Description |
+|---|---|
+| `PointF` | Represents a 2D point with float coordinates, equivalent to System.Drawing.PointF. |
+| `RectangleF` | Represents a rectangle with float coordinates, equivalent to System.Drawing.RectangleF. |
+| `Size` | Represents a 2D size with integer dimensions, equivalent to System.Drawing.Size. |
+| `SizeF` | Represents a 2D size with float dimensions, equivalent to System.Drawing.SizeF. |
 
-### Shapes
+### Effects
 
-- `ShapeCollection`
-  - `add_auto_shape(type, x, y, w, h) -> AutoShape&`
-  - `add_connector(type, x, y, w, h) -> Connector&`
-  - `add_table(x, y, col_widths, row_heights) -> Table&`
-  - `add_picture_frame(type, x, y, w, h, image) -> PictureFrame&`
-- `Shape` (base of `AutoShape`, `Connector`, `PictureFrame`, `GroupShape`)
-  - `fill_format() -> FillFormat&`, `line_format() -> LineFormat&`
-  - `effect_format() -> EffectFormat&`, `three_d_format() -> ThreeDFormat&`
-- `Connector`
-  - `set_start_shape_connected_to(shape)` / `set_start_shape_connection_site_index(idx)`
-  - `set_end_shape_connected_to(shape)` / `set_end_shape_connection_site_index(idx)`
-  - `reroute()`
-- `Table`
-  - `rows() -> RowCollection&`, `columns() -> ColumnCollection&`
-- `Cell`
-  - `text_frame() -> TextFrame*` (pointer — dereference with `->`)
-  - `cell_format() -> CellFormat&`
+| Class | Description |
+|---|---|
+| `Blur` | Represents a blur effect applied to the entire shape, including its fill. |
+| `FillOverlay` | Represents a Fill Overlay effect. |
+| `Glow` | Represents a glow effect, in which a color blurred outline is added outside the edges of the object. |
+| `ImageTransformOperation` | Base class for image transform operations that participate in property value inheritance via PVIObject. |
+| `InnerShadow` | Represents an inner shadow effect applied to a shape. |
+| `OuterShadow` | Represents an outer shadow effect applied to a shape. |
+| `PresetShadow` | Represents a preset shadow effect applied to a shape. |
+| `Reflection` | Represents a reflection effect applied to a shape. |
+| `SoftEdge` | Represents a soft edge effect applied to a shape. |
 
-### Text
+### Export
 
-- `TextFrame`
-  - `set_text(text)` / `text()`
-  - `paragraphs() -> ParagraphCollection&`
-- `Paragraph`
-  - `portions() -> PortionCollection&`
-  - `paragraph_format() -> ParagraphFormat&`
-- `Portion`
-  - `portion_format() -> PortionFormat&`
-- `BasePortionFormat` — the base class `PortionFormat` inherits from
-  - `set_font_bold(value)` / `set_font_italic(value)` / `set_font_height(value)`
-  - `fill_format()`, `line_format()`, `highlight_color()`
-
-### Fill, Line, Effects, and 3D
-
-- `FillFormat` — `set_fill_type(value)`, `solid_fill_color()`, `gradient_format()`,
-  `pattern_format()`, `picture_fill_format()`
-- `LineFormat` — `set_width(value)`, `set_dash_style(value)`, `set_cap_style(value)`,
-  `set_style(value)` (compound style — single/thin-thin/thick-thin/thin-thick/thick-between-thin),
-  `set_join_style(value)`, `set_alignment(value)`, `set_begin_arrowhead_style/width/length(value)`
-  and the matching `end_*` triple, `fill_format()`
-- `EffectFormat` — `enable_outer_shadow_effect()` / `outer_shadow_effect() -> OuterShadow*`,
-  `enable_glow_effect()` / `glow_effect() -> Glow*`, plus matching enable/disable + accessor pairs
-  for blur, soft edge, reflection, inner shadow, preset shadow, and fill overlay
-- `ThreeDFormat` — `set_depth(value)`, `set_material(value)`, `camera()`, `light_rig()`
-
-### Document Properties, Notes, and Comments
-
-- `DocumentProperties` — `set_title(value)`, `set_author(value)`,
-  `set_custom_property_value(name, value)`, `get_custom_property_value(name, out)`,
-  `remove_custom_property(name)`
-- `NotesSlideManager` — `add_notes_slide() -> INotesSlide*`, `notes_slide() -> INotesSlide*`
-- `CommentAuthorCollection` — `add_author(name, initials) -> CommentAuthor&`
-- `CommentCollection` — `add_comment(text, slide, position, created_time) -> Comment&`
-
-### Images
-
-- `ImageCollection` — `add_image(data) -> PPImage&` (takes a byte span)
-- `PictureFrame` — `pp_image()`, `picture_format() -> PictureFillFormat&`
+| Class | Description |
+|---|---|
+| `SaveFormat` | Constants which define the format of a saved presentation. |
 
 </details>
-
 ## Documentation & Resources
 
 - **[Getting started guide](https://docs.aspose.org/slides/cpp/)** — installation, walkthroughs,
@@ -817,7 +740,7 @@ knowing about before you rely on them.
   are called across translation-unit boundaries and by the test suite, so they can't simply be
   moved into a `.cpp`. Removing pugixml from the interface means giving those classes an opaque
   handle or a pimpl and rewriting every one of the 172 uses of `pugi::` in the public headers
-  (246 total in `include/`, of which 74 are under `_internal/`) along with the 266 call sites
+  (246 total in `include/`, of which 74 are under `_internal/`) along with the 264 call sites
   behind them in `src/` — counts a few `grep` commands still print today, and a rewrite of the
   XML-backing layer, not an edit to the headers. Until
   that happens: pugixml must be installable and discoverable wherever this library is used; a
